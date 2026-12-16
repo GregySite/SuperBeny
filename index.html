@@ -43,6 +43,8 @@ body{
 header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;justify-content:center}
 h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1;color:var(--yellow);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink);text-wrap:balance}
 .by{font-size:16px;font-weight:700;color:var(--muted)}
+.views{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:2px 12px;box-shadow:2px 2px 0 var(--ink)}
+.views b{font-weight:900}
 .stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;perspective:2400px}
 .book{position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1);touch-action:pan-y}
 .leaf{position:absolute;top:0;left:0;transform-style:preserve-3d;transform-origin:right center;transition:transform .8s cubic-bezier(.35,.65,.25,1),opacity .3s ease .5s;cursor:pointer}
@@ -73,6 +75,7 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1;color:v
   <header>
     <h1>סופר בני 1</h1>
     <span class="by">כתב ואייר: עילאי אוזן</span>
+    <span class="views" id="views" hidden><span aria-hidden="true">👀</span><span id="viewsTxt"></span></span>
   </header>
   <div class="stage" id="stage">
     <div class="book" id="book" aria-live="polite"></div>
@@ -1793,4 +1796,21 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1;color:v
 })();
 </script>
 
+<script>
+/* Reader counter: one count per device (stored in localStorage), only on the published site */
+(function(){
+  var KEY='gregysite_superbeny1_readers';
+  var API='https://countapi.mileshilliard.com/api/v1/';
+  var live=/github\.io$/.test(location.hostname);
+  var seen=false; try{ seen=localStorage.getItem('sb1_counted')==='1'; }catch(e){}
+  var url=API+((live&&!seen)?'hit/':'get/')+KEY;
+  fetch(url,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+    if(!d||d.value==null) return;
+    if(live&&!seen){ try{ localStorage.setItem('sb1_counted','1'); }catch(e){} }
+    var n=parseInt(d.value,10); if(!(n>0)) return;
+    document.getElementById('viewsTxt').textContent = n===1 ? 'קורא אחד' : n.toLocaleString('he-IL')+' קוראים';
+    document.getElementById('views').hidden=false;
+  }).catch(function(){});
+})();
+</script>
 </body></html>
