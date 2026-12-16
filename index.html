@@ -1797,18 +1797,16 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1;color:v
 </script>
 
 <script>
-/* Reader counter: one count per device (stored in localStorage), only on the published site */
+/* Visit counter: every visit on the published site counts; the display starts at 7 */
 (function(){
-  var KEY='gregysite_superbeny1_readers';
+  var KEY='gregysite_superbeny1_readers', START=7;
   var API='https://countapi.mileshilliard.com/api/v1/';
   var live=/github\.io$/.test(location.hostname);
-  var seen=false; try{ seen=localStorage.getItem('sb1_counted')==='1'; }catch(e){}
-  var url=API+((live&&!seen)?'hit/':'get/')+KEY;
-  fetch(url,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+  fetch(API+(live?'hit/':'get/')+KEY,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
     if(!d||d.value==null) return;
-    if(live&&!seen){ try{ localStorage.setItem('sb1_counted','1'); }catch(e){} }
-    var n=parseInt(d.value,10); if(!(n>0)) return;
-    document.getElementById('viewsTxt').textContent = n===1 ? 'קורא אחד' : n.toLocaleString('he-IL')+' קוראים';
+    var n=parseInt(d.value,10); if(isNaN(n)) return;
+    n+=START;
+    document.getElementById('viewsTxt').textContent=n.toLocaleString('he-IL')+' צפיות';
     document.getElementById('views').hidden=false;
   }).catch(function(){});
 })();
